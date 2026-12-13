@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Room Reservation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-3 rounded-xl text-xl">⚙️</div>
+                <div>
+                    <h1 class="text-xl font-bold">Admin Panel</h1>
+                    <p class="text-xs text-slate-400">Facility Management System</p>
+                </div>
+            </div>
+
+            <a href="{{ url_for('auth.logout') }}"
+               class="bg-red-500 hover:bg-red-600 px-5 py-2 rounded-lg font-semibold transition">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-10">
+
+        <!-- Welcome -->
+        <section class="bg-gradient-to-r from-slate-900 to-blue-800 rounded-2xl p-8 md:p-10 text-white shadow-lg mb-10">
+            <p class="text-blue-200 mb-2">ADMINISTRATOR DASHBOARD</p>
+
+            <h2 class="text-3xl md:text-4xl font-bold mb-3">
+                Welcome, {{ session.fullname }}!
+            </h2>
+
+            <p class="text-slate-300 max-w-xl">
+                Manage campus facilities, monitor reservations,
+                and maintain the reservation system.
+            </p>
+        </section>
+
+        <!-- Statistics -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-800">System Overview</h2>
+            <p class="text-slate-500 mt-1">Summary of your reservation system.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-500 font-medium">Total Users</p>
+                    <span class="bg-blue-100 text-blue-700 p-3 rounded-xl">👥</span>
+                </div>
+                <h3 class="text-3xl font-bold text-slate-800 mt-4">
+                    {{ total_users }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-2">Registered accounts</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-500 font-medium">Total Rooms</p>
+                    <span class="bg-indigo-100 text-indigo-700 p-3 rounded-xl">🏢</span>
+                </div>
+                <h3 class="text-3xl font-bold text-slate-800 mt-4">
+                    {{ total_rooms }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-2">Registered facilities</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-500 font-medium">Total Reservations</p>
+                    <span class="bg-emerald-100 text-emerald-700 p-3 rounded-xl">📅</span>
+                </div>
+                <h3 class="text-3xl font-bold text-slate-800 mt-4">
+                    {{ total_reservations }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-2">All reservation requests</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-500 font-medium">Pending Reservations</p>
+                    <span class="bg-amber-100 text-amber-700 p-3 rounded-xl">⏳</span>
+                </div>
+                <h3 class="text-3xl font-bold text-slate-800 mt-4">
+                    {{ pending_reservations }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-2">Waiting for approval</p>
+            </div>
+
+        </div>
+
+        <!-- Management -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-800">Management</h2>
+            <p class="text-slate-500 mt-1">Manage the different parts of your system.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <a href="{{ url_for('admin.manage_rooms') }}"
+               class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition group">
+                <div class="bg-blue-100 text-blue-700 w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-5">
+                    🏢
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">Manage Rooms</h3>
+                <p class="text-sm text-slate-500 mb-5">
+                    Add, edit, update, and manage campus facilities.
+                </p>
+                <span class="text-blue-600 font-semibold text-sm group-hover:underline">
+                    Manage Facilities →
+                </span>
+            </a>
+
+            <a href="{{ url_for('admin.reservations') }}"
+               class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition group">
+                <div class="bg-amber-100 text-amber-700 w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-5">
+                    📋
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">Reservations</h3>
+                <p class="text-sm text-slate-500 mb-5">
+                    Review, approve, or reject reservation requests.
+                </p>
+                <span class="text-amber-600 font-semibold text-sm group-hover:underline">
+                    Manage Reservations →
+                </span>
+            </a>
+
+            <a href="{{ url_for('admin.manage_users') }}"
+               class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition group">
+                <div class="bg-emerald-100 text-emerald-700 w-14 h-14 rounded-xl flex items-center justify-center text-2xl mb-5">
+                    👥
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">Manage Users</h3>
+                <p class="text-sm text-slate-500 mb-5">
+                    View registered users and their account information.
+                </p>
+                <span class="text-emerald-600 font-semibold text-sm group-hover:underline">
+                    View Users →
+                </span>
+            </a>
+
+        </div>
+
+    </main>
+
+    <footer class="text-center text-sm text-slate-400 py-6">
+        © 2026 Smart Campus Facility Reservation System
+    </footer>
+
+</body>
+</html>

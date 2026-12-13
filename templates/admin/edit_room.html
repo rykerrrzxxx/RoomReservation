@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Room</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <nav class="bg-gray-900 text-white p-4">
+        <h1 class="text-xl font-bold">
+            Edit Room
+        </h1>
+    </nav>
+
+    <main class="max-w-2xl mx-auto p-6">
+
+        <div class="bg-white rounded-xl shadow p-6">
+
+            <h1 class="text-2xl font-bold mb-6">
+                Edit Room Information
+            </h1>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="bg-red-100 text-red-700 p-3 rounded mb-4">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="space-y-4">
+
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Room Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="room_name"
+                        value="{{ room.room_name }}"
+                        required
+                        class="w-full border p-3 rounded-lg">
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Description
+                    </label>
+
+                    <textarea
+                        name="description"
+                        class="w-full border p-3 rounded-lg">{{ room.description or '' }}</textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Capacity
+                    </label>
+
+                    <input
+                        type="number"
+                        name="capacity"
+                        min="1"
+                        value="{{ room.capacity or '' }}"
+                        required
+                        class="w-full border p-3 rounded-lg">
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Location
+                    </label>
+
+                    <input
+                        type="text"
+                        name="location"
+                        value="{{ room.location or '' }}"
+                        required
+                        class="w-full border p-3 rounded-lg">
+                </div>
+
+                <div class="flex gap-3 pt-4">
+
+                    <button
+                        type="submit"
+                        class="bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 rounded-lg">
+
+                        Save Changes
+
+                    </button>
+
+                    <a
+                        href="{{ url_for('admin.manage_rooms') }}"
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-3 rounded-lg">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

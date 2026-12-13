@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Users</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-900 text-white p-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold">Admin Panel</h1>
+
+        <div class="flex gap-3">
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}"
+               class="bg-white text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-200">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <!-- Page Heading -->
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">
+                Manage Users
+            </h1>
+
+            <p class="text-gray-600 mt-2">
+                View all registered users in the Room Reservation System.
+            </p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-4 rounded-lg
+                        {% if category == 'success' %}
+                            bg-green-100 text-green-700
+                        {% else %}
+                            bg-red-100 text-red-700
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- User Count -->
+        <div class="bg-white p-6 rounded-xl shadow mb-6">
+            <p class="text-gray-500">Total Registered Users</p>
+
+            <h2 class="text-3xl font-bold text-blue-600 mt-2">
+                {{ users|length }}
+            </h2>
+        </div>
+
+        <!-- Users Table -->
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+
+            <div class="p-5 border-b">
+                <h2 class="text-xl font-bold text-gray-800">
+                    User Accounts
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full text-left">
+
+                    <thead class="bg-gray-100 text-gray-600">
+                        <tr>
+                            <th class="p-4">ID</th>
+                            <th class="p-4">Full Name</th>
+                            <th class="p-4">Email</th>
+                            <th class="p-4">Role</th>
+                            <th class="p-4">Date Registered</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y">
+
+                        {% for user in users %}
+
+                            <tr class="hover:bg-gray-50">
+
+                                <td class="p-4">
+                                    {{ user.id }}
+                                </td>
+
+                                <td class="p-4 font-medium text-gray-800">
+                                    {{ user.fullname }}
+                                </td>
+
+                                <td class="p-4 text-gray-600">
+                                    {{ user.email }}
+                                </td>
+
+                                <td class="p-4">
+                                    {% if user.role == 'admin' %}
+                                        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                            Admin
+                                        </span>
+                                    {% else %}
+                                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                            Customer
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="p-4 text-gray-600">
+                                    {{ user.created_at }}
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="5" class="p-6 text-center text-gray-500">
+                                    No registered users found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-6">
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="inline-block bg-gray-800 text-white px-5 py-2 rounded-lg hover:bg-gray-700">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>

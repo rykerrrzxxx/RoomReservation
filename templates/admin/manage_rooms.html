@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Rooms</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-gray-900 text-white p-4 flex justify-between items-center">
+
+        <h1 class="text-xl font-bold">
+            Room Management
+        </h1>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="bg-white text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-200">
+            Dashboard
+        </a>
+
+    </nav>
+
+
+    <main class="max-w-7xl mx-auto p-6">
+
+        <h1 class="text-3xl font-bold mb-6">
+            Manage Rooms
+        </h1>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="p-4 rounded-lg mb-4
+                    {% if category == 'success' %}
+                        bg-green-100 text-green-700
+                    {% else %}
+                        bg-red-100 text-red-700
+                    {% endif %}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- ADD ROOM FORM -->
+        <div class="bg-white p-6 rounded-xl shadow mb-8">
+
+            <h2 class="text-xl font-bold mb-4">
+                Add New Room
+            </h2>
+
+            <form method="POST" class="space-y-4">
+
+                <!-- ROOM NAME -->
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Room Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="room_name"
+                        placeholder="Example: Computer Laboratory"
+                        required
+                        class="w-full border border-gray-300 p-3 rounded-lg">
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Description
+                    </label>
+
+                    <textarea
+                        name="description"
+                        rows="3"
+                        placeholder="Room description"
+                        class="w-full border border-gray-300 p-3 rounded-lg"></textarea>
+                </div>
+
+
+                <!-- CAPACITY -->
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Capacity
+                    </label>
+
+                    <input
+                        type="number"
+                        name="capacity"
+                        min="1"
+                        placeholder="Optional (N/A)"
+                        class="w-full border border-gray-300 p-3 rounded-lg">
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Leave blank if the room has no specified capacity.
+                    </p>
+                </div>
+
+
+                <!-- LOCATION -->
+                <div>
+                    <label class="block font-semibold mb-1">
+                        Location
+                    </label>
+
+                    <input
+                        type="text"
+                        name="location"
+                        placeholder="Example: Building A, 2nd Floor"
+                        required
+                        class="w-full border border-gray-300 p-3 rounded-lg">
+                </div>
+
+
+                <!-- SUBMIT BUTTON -->
+                <button
+                    type="submit"
+                    class="bg-blue-700 text-white px-6 py-3 rounded-lg hover:bg-blue-800 font-semibold">
+
+                    Add Room
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- ROOM LIST -->
+        <div class="bg-white p-6 rounded-xl shadow">
+
+            <h2 class="text-xl font-bold mb-4">
+                Room List
+            </h2>
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full text-left border-collapse">
+
+                    <thead>
+
+                        <tr class="bg-gray-100">
+
+                            <th class="p-3 border">Room Name</th>
+                            <th class="p-3 border">Description</th>
+                            <th class="p-3 border">Capacity</th>
+                            <th class="p-3 border">Location</th>
+                            <th class="p-3 border">Status</th>
+                            <th class="p-3 border">Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for room in rooms %}
+
+                        <tr class="hover:bg-gray-50">
+
+                            <!-- ROOM NAME -->
+                            <td class="p-3 border font-semibold">
+                                {{ room.room_name }}
+                            </td>
+
+
+                            <!-- DESCRIPTION -->
+                            <td class="p-3 border">
+                                {{ room.description or 'N/A' }}
+                            </td>
+
+
+                            <!-- CAPACITY -->
+                            <td class="p-3 border">
+                                {{ room.capacity if room.capacity is not none else 'N/A' }}
+                            </td>
+
+
+                            <!-- LOCATION -->
+                            <td class="p-3 border">
+                                {{ room.location or 'N/A' }}
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td class="p-3 border">
+
+                                {% if room.status == 'available' %}
+
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                        Available
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                        Unavailable
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+                            <td class="p-3 border">
+
+                                <div class="flex flex-col gap-2 min-w-32">
+
+                                    <!-- EDIT -->
+                                    <a
+                                        href="{{ url_for('admin.edit_room', room_id=room.id) }}"
+                                        class="bg-blue-600 hover:bg-blue-700 text-white text-center px-3 py-2 rounded text-sm">
+
+                                        Edit
+
+                                    </a>
+
+
+                                    <!-- CHANGE STATUS -->
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.change_room_status', room_id=room.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to change this room status?');">
+
+                                        {% if room.status == 'available' %}
+
+                                            <button
+                                                type="submit"
+                                                class="w-full bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-2 rounded text-sm">
+
+                                                Set Unavailable
+
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="w-full bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded text-sm">
+
+                                                Set Available
+
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+
+                                    <!-- DELETE -->
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.delete_room', room_id=room.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to delete this room? This action cannot be undone.');">
+
+                                        <button
+                                            type="submit"
+                                            class="w-full bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded text-sm">
+
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="p-8 text-center text-gray-500">
+                                No rooms added yet.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
