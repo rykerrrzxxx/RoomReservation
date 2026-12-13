@@ -1,31 +1,55 @@
+
 from config import get_db_connection
 
+
 def create_user(fullname, email, password):
-    connection = get_db_connection()
-    cursor = connection.cursor()
+    connection = None
+    cursor = None
 
-    query = """
-        INSERT INTO users (fullname, email, password)
-        VALUES (%s, %s, %s)
-    """
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
 
-    cursor.execute(query, (fullname, email, password))
-    connection.commit()
+        query = """
+            INSERT INTO users (fullname, email, password)
+            VALUES (%s, %s, %s)
+        """
 
-    cursor.close()
-    connection.close()
+        cursor.execute(query, (fullname, email, password))
+        connection.commit()
+
+    except Exception:
+        if connection:
+            connection.rollback()
+        raise
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 
 def get_user_by_email(email):
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
+    connection = None
+    cursor = None
 
-    query = "SELECT * FROM users WHERE email = %s"
-    cursor.execute(query, (email,))
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
 
-    user = cursor.fetchone()
+        query = """
+            SELECT *
+            FROM users
+            WHERE email = %s
+            LIMIT 1
+        """
 
-    cursor.close()
-    connection.close()
+        cursor.execute(query, (email,))
+        return cursor.fetchone()
 
-    return user
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
