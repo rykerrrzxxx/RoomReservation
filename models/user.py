@@ -1,12 +1,14 @@
-
+import os
 from config import get_db_connection
 
+print("USER MODEL LOADED FROM:", os.path.abspath(__file__), flush=True)
 
 def create_user(fullname, email, password):
     connection = None
     cursor = None
 
     try:
+        print("CREATE USER: USING CONFIG CONNECTION", flush=True)
         connection = get_db_connection()
         cursor = connection.cursor()
 
@@ -35,6 +37,7 @@ def get_user_by_email(email):
     cursor = None
 
     try:
+        print("GET USER: USING CONFIG CONNECTION", flush=True)
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
