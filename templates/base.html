@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusReserve{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* SIDEBAR NAVIGATION */
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 9px;
+            background-color: white;
+            color: #681C2B;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background-color: #F8EDEF;
+            color: #4A101B;
+        }
+
+        .customer-sidebar {
+            width: 256px;
+            min-width: 256px;
+        }
+
+        @media (max-width: 767px) {
+            .customer-layout {
+                flex-direction: column;
+            }
+
+            .customer-sidebar {
+                width: 100%;
+                min-width: 100%;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+
+{% if session.get('user_id') and session.get('role') == 'customer' %}
+
+<div class="customer-layout min-h-screen flex flex-col md:flex-row">
+
+    <!-- CUSTOMER SIDEBAR -->
+    <aside class="customer-sidebar bg-white border-r border-gray-200 flex flex-col md:min-h-screen">
+
+        <!-- LOGO -->
+        <div class="px-6 py-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-[#681C2B]">
+                CampusReserve
+            </h1>
+
+            <p class="text-xs text-gray-500 mt-1">
+                Facility Reservation System
+            </p>
+        </div>
+
+        <!-- MAIN MENU -->
+        <nav class="p-4 flex-1">
+
+            <p class="text-xs font-semibold text-gray-400 uppercase px-3 mb-3">
+                Main Menu
+            </p>
+
+            <!-- DASHBOARD -->
+            <a href="{{ url_for('customer.dashboard') }}"
+               class="sidebar-link {% if request.endpoint == 'customer.dashboard' %}active{% endif %}">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <!-- ALL FACILITIES -->
+            <a href="{{ url_for('customer.rooms') }}"
+               class="sidebar-link mt-2 {% if request.endpoint == 'customer.rooms' %}active{% endif %}">
+                <span>▣</span>
+                All Facilities
+            </a>
+
+            <!-- MAKE RESERVATION -->
+            <a href="{{ url_for('customer.reservation') }}"
+               class="sidebar-link mt-2 {% if request.endpoint == 'customer.reservation' %}active{% endif %}">
+                <span>＋</span>
+                Make Reservation
+            </a>
+
+            <!-- MY RESERVATIONS -->
+            <a href="{{ url_for('customer.my_reservations') }}"
+               class="sidebar-link mt-2 {% if request.endpoint == 'customer.my_reservations' %}active{% endif %}">
+                <span>▤</span>
+                My Reservations
+            </a>
+
+            <!-- ROOM AVAILABILITY -->
+            <a href="{{ url_for('customer.availability') }}"
+               class="sidebar-link mt-2 {% if request.endpoint == 'customer.availability' %}active{% endif %}">
+                <span>▦</span>
+                Room Availability
+            </a>
+
+        </nav>
+
+        <!-- ACCOUNT -->
+        <div class="p-4 border-t border-gray-100">
+
+            <p class="text-xs text-gray-400 uppercase font-semibold px-3 mb-3">
+                Account
+            </p>
+
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-link">
+                <span>↪</span>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- CUSTOMER MAIN AREA -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+        <!-- HEADER -->
+        <header class="bg-white border-b border-gray-200 px-5 md:px-8 py-4 flex flex-wrap justify-between items-center gap-3">
+
+            <div>
+                <p class="text-sm text-gray-500">
+                    CampusReserve / {% block breadcrumb %}Dashboard{% endblock %}
+                </p>
+
+                <h2 class="text-xl font-bold text-gray-800">
+                    {% block page_heading %}Customer Dashboard{% endblock %}
+                </h2>
+            </div>
+
+            <!-- CUSTOMER PROFILE -->
+            <div class="flex items-center gap-3">
+
+                <div class="text-right">
+                    <p class="text-sm font-semibold text-gray-800">
+                        {{ session.get('fullname', 'Customer') }}
+                    </p>
+
+                    <p class="text-xs text-gray-500">
+                        Customer
+                    </p>
+                </div>
+
+                <div class="w-10 h-10 rounded-full bg-[#F8EDEF] text-[#681C2B] flex items-center justify-center font-bold">
+                    {{ session.get('fullname', 'U')[0]|upper }}
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- CUSTOMER FLASH MESSAGES -->
+        <div class="w-full px-5 md:px-8 mt-5">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+
+                    <div class="mb-3 p-4 rounded-lg
+                        {% if category == 'success' %}
+                            bg-green-100 text-green-800
+                        {% else %}
+                            bg-red-100 text-red-800
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endwith %}
+
+        </div>
+
+        <main class="flex-1 min-w-0 w-full">
+
+{% else %}
+
+    <!-- ADMIN / PUBLIC NAVIGATION -->
+    <nav class="bg-gray-900 text-white shadow-md w-full">
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+
+            <a href="{{ url_for('home') }}" class="text-xl font-bold">
+                Room Reservation
+            </a>
+
+            <div class="flex items-center flex-wrap gap-3 sm:gap-5">
+
+                {% if session.get('user_id') %}
+
+                    {% if session.get('role') == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="hover:text-blue-300">
+                            Dashboard
+                        </a>
+                    {% endif %}
+
+                    <span class="text-gray-300 text-sm">
+                        {{ session.get('fullname') }}
+                    </span>
+
+                    <a href="{{ url_for('auth.logout') }}"
+                       class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg">
+                        Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}" class="hover:text-blue-300">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('auth.register') }}"
+                       class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg">
+                        Register
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- ADMIN / PUBLIC FLASH MESSAGES -->
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 mt-5">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+
+                <div class="mb-3 p-4 rounded-lg
+                    {% if category == 'success' %}
+                        bg-green-100 text-green-800
+                    {% else %}
+                        bg-red-100 text-red-800
+                    {% endif %}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+        {% endwith %}
+
+    </div>
+
+    <main class="flex-grow w-full min-w-0">
+
+{% endif %}
+
+<!-- SHARED CONTENT BLOCK -->
+{% block content %}{% endblock %}
+
+{% if session.get('user_id') and session.get('role') == 'customer' %}
+
+        </main>
+
+        <!-- CUSTOMER FOOTER -->
+        <footer class="text-center text-xs text-gray-500 py-5 px-4">
+            © 2026 CampusReserve. Smart Campus Facility Reservation System.
+        </footer>
+
+    </div>
+
+</div>
+
+{% else %}
+
+    </main>
+
+    <!-- ADMIN / PUBLIC FOOTER -->
+    <footer class="bg-gray-900 text-gray-300 text-center py-4 mt-10 w-full">
+        <p>Room Reservation System</p>
+    </footer>
+
+{% endif %}
+
+</body>
+</html>

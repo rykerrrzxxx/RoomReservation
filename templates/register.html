@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - Room Reservation</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+
+        <h1 class="text-2xl font-bold text-center mb-2">
+            Create Account
+        </h1>
+
+        <p class="text-gray-500 text-center mb-6">
+            Room Reservation System
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="mb-4 text-center text-sm
+                    {% if category == 'success' %}
+                        text-green-600
+                    {% else %}
+                        text-red-600
+                    {% endif %}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Registration Form -->
+        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+
+            <!-- Full Name -->
+            <label class="block mb-2 font-medium">
+                Full Name
+            </label>
+
+            <input
+                type="text"
+                name="fullname"
+                required
+                autocomplete="name"
+                class="w-full border rounded-lg p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter your full name"
+            >
+
+            <!-- Email -->
+            <label class="block mb-2 font-medium">
+                Email
+            </label>
+
+            <input
+                type="email"
+                name="email"
+                required
+                autocomplete="email"
+                class="w-full border rounded-lg p-3 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter your email"
+            >
+
+            <!-- Password -->
+            <label class="block mb-2 font-medium">
+                Password
+            </label>
+
+            <div class="relative mb-4">
+
+                <input
+                    type="password"
+                    name="password"
+                    id="registerPassword"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    class="w-full border rounded-lg p-3 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Create a password"
+                >
+
+                <button
+                    type="button"
+                    onclick="togglePassword('registerPassword', 'registerEye', 'registerEyeButton')"
+                    id="registerEyeButton"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                    aria-label="Show password"
+                >
+                    <svg id="registerEye"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22" height="22"
+                        fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+
+            </div>
+
+            <!-- Confirm Password -->
+            <label class="block mb-2 font-medium">
+                Confirm Password
+            </label>
+
+            <div class="relative mb-6">
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    id="confirmPassword"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                    class="w-full border rounded-lg p-3 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Confirm your password"
+                >
+
+                <button
+                    type="button"
+                    onclick="togglePassword('confirmPassword', 'confirmEye', 'confirmEyeButton')"
+                    id="confirmEyeButton"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+                    aria-label="Show password"
+                >
+                    <svg id="confirmEye"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22" height="22"
+                        fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+
+            </div>
+
+            <!-- Password Error -->
+            <p id="passwordError" class="hidden text-red-600 text-sm mb-4">
+                Passwords do not match!
+            </p>
+
+            <!-- Register Button -->
+            <button
+                type="submit"
+                class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition"
+            >
+                Register
+            </button>
+
+        </form>
+
+        <!-- Login Link -->
+        <p class="text-center mt-5 text-gray-600">
+            Already have an account?
+
+            <a
+                href="{{ url_for('auth.login') }}"
+                class="text-blue-600 font-semibold hover:underline"
+            >
+                Login
+            </a>
+        </p>
+
+    </div>
+
+    <!-- Password Toggle Script -->
+    <script>
+        function togglePassword(inputId, eyeId, buttonId) {
+
+            const password = document.getElementById(inputId);
+            const eye = document.getElementById(eyeId);
+            const button = document.getElementById(buttonId);
+
+            if (password.type === "password") {
+
+                // Show Password
+                password.type = "text";
+
+                eye.innerHTML = `
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+                    <path d="M9.9 5.2A11 11 0 0112 5c6.5 0 10 7 10 7a13 13 0 01-3 3.8"/>
+                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.5 0 2.8-.3 4-.9"/>
+                `;
+
+                button.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                // Hide Password
+                password.type = "password";
+
+                eye.innerHTML = `
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                `;
+
+                button.setAttribute("aria-label", "Show password");
+            }
+        }
+
+        // Check if passwords match
+        document.getElementById("registerForm").addEventListener("submit", function(event) {
+
+            const password = document.getElementById("registerPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const error = document.getElementById("passwordError");
+
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                error.classList.remove("hidden");
+            } else {
+                error.classList.add("hidden");
+            }
+
+        });
+    </script>
+
+</body>
+</html>
