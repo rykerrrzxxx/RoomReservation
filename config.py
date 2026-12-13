@@ -13,7 +13,12 @@ def get_db_connection():
     database = os.getenv("DB_NAME") or os.getenv("MYSQLDATABASE")
 
     if not all([host, port, user, password, database]):
-        raise RuntimeError("Missing Railway MySQL environment variables.")
+        raise RuntimeError("Missing database environment variables.")
+
+    # Safe diagnostic: never print credentials
+    print("DATABASE HOST:", host)
+    print("DATABASE PORT:", port)
+    print("DATABASE NAME:", database)
 
     return mysql.connector.connect(
         host=host,
