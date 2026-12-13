@@ -2,6 +2,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models.user import create_user, get_user_by_email
 from utils.security import hash_password, verify_password
+import traceback
 
 auth = Blueprint("auth", __name__)
 
@@ -41,7 +42,8 @@ def register():
             return redirect(url_for("auth.login"))
 
         except Exception as e:
-            print("REGISTRATION ERROR:", e)
+            print("REGISTRATION ERROR:", repr(e))
+            traceback.print_exc()
             flash("Unable to register. Please try again.", "error")
             return redirect(url_for("auth.register"))
 
@@ -64,27 +66,20 @@ def login():
 
             if user and verify_password(password, user["password"]):
 
-                # Get the actual user role
                 user_role = str(user["role"]).strip().lower()
 
-                # Debugging information
-                print("================================")
                 print("LOGIN USER:", user["fullname"])
                 print("DATABASE ROLE:", repr(user["role"]))
                 print("PROCESSED ROLE:", repr(user_role))
-                print("================================")
 
-                # Clear previous session
                 session.clear()
 
-                # Save user information
                 session["user_id"] = user["id"]
                 session["fullname"] = user["fullname"]
                 session["role"] = user_role
 
                 flash("Login successful!", "success")
 
-                # Redirect based on role
                 if user_role == "admin":
                     return redirect(url_for("admin.dashboard"))
 
@@ -100,7 +95,8 @@ def login():
             return redirect(url_for("auth.login"))
 
         except Exception as e:
-            print("LOGIN ERROR:", e)
+            print("LOGIN ERROR:", repr(e))
+            traceback.print_exc()
             flash("Something went wrong during login.", "error")
             return redirect(url_for("auth.login"))
 
@@ -114,7 +110,6 @@ def login():
 def logout():
 
     session.clear()
-
     flash("You have successfully logged out.", "success")
 
     return redirect(url_for("auth.login"))
