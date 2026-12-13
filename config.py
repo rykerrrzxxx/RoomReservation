@@ -15,7 +15,6 @@ def get_db_connection():
     if not all([host, port, user, password, database]):
         raise RuntimeError("Missing database environment variables.")
 
-    # Safe diagnostic: never print credentials
     print("DATABASE HOST:", host)
     print("DATABASE PORT:", port)
     print("DATABASE NAME:", database)
