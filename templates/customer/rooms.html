@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}All Facilities | CampusReserve{% endblock %}
+{% block breadcrumb %}All Facilities{% endblock %}
+{% block page_heading %}Available Rooms{% endblock %}
+
+{% block content %}
+
+<style>
+    .room-card {
+        transition: all 0.25s ease;
+    }
+
+    .room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(74, 16, 27, 0.12);
+    }
+
+    .room-image {
+        height: 190px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+</style>
+
+<div class="p-5 md:p-8">
+
+    <!-- PAGE INTRO -->
+    <div class="mb-7">
+        <h2 class="text-xl font-bold text-gray-800">
+            Explore Campus Facilities
+        </h2>
+        <p class="text-sm text-gray-500 mt-1">
+            Browse the available rooms and choose a facility for your reservation.
+        </p>
+    </div>
+
+    <!-- ROOM CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+
+        {% for room in rooms %}
+
+        {% set room_name = room.room_name|lower|trim %}
+
+        <div class="room-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+            <!-- ROOM IMAGE -->
+            {% if room_name == 'pavillion' or room_name == 'pavilion' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/a70d8afc0840f50961a1c0f3-pva.avif');">
+                </div>
+
+            {% elif room_name == 'demo room' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/7ffb3ece5c7fb1e56edbb65b-demoo.avif');">
+                </div>
+
+            {% elif room_name == 'trillanes' or room_name == 'trillianes' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/9333a6f14a98798464e12f91-empty-red-frame-pavilion-stage.avif');">
+                </div>
+
+            {% elif room_name == 'mini theater' or room_name == 'mini theatre' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/2c26c22811223eb35de4d426-biscast-event-hall-stage-setup.avif');">
+                </div>
+
+            {% else %}
+
+                <div class="room-image bg-gradient-to-r from-[#4A101B] to-[#781F32] flex items-center justify-center">
+                    <div class="text-center text-white">
+                        <div class="text-5xl mb-2">🏢</div>
+                        <p class="text-sm font-semibold">Campus Facility</p>
+                    </div>
+                </div>
+
+            {% endif %}
+
+            <!-- ROOM DETAILS -->
+            <div class="p-5">
+
+                <div class="flex justify-between items-start gap-3 mb-3">
+
+                    <h3 class="text-lg font-bold text-gray-800">
+                        {{ room.room_name }}
+                    </h3>
+
+                    {% if room.status == 'available' %}
+                        <span class="text-xs font-semibold bg-green-100 text-green-700 px-3 py-1 rounded-full">
+                            Available
+                        </span>
+                    {% else %}
+                        <span class="text-xs font-semibold bg-red-100 text-red-700 px-3 py-1 rounded-full">
+                            Unavailable
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <p class="text-sm text-gray-500 leading-relaxed mb-5">
+                    {{ room.description or 'View facility details and reservation availability.' }}
+                </p>
+
+                {% if room.status == 'available' %}
+                    <a href="{{ url_for('customer.reservation') }}"
+                       class="inline-block w-full text-center bg-[#681C2B] hover:bg-[#4A101B] text-white font-semibold text-sm py-3 rounded-lg transition">
+                        Reserve Now →
+                    </a>
+                {% else %}
+                    <button type="button" disabled
+                            class="w-full bg-gray-300 text-gray-500 font-semibold text-sm py-3 rounded-lg cursor-not-allowed">
+                        Currently Unavailable
+                    </button>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="col-span-full bg-white rounded-xl border border-gray-200 p-10 text-center">
+            <div class="text-5xl mb-3">🏢</div>
+            <h3 class="text-lg font-bold text-gray-800">
+                No Facilities Found
+            </h3>
+            <p class="text-sm text-gray-500 mt-2">
+                There are currently no facilities available.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

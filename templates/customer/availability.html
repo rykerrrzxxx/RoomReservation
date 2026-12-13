@@ -1,0 +1,443 @@
+
+{% extends "base.html" %}
+
+{% block title %}Room Availability | CampusReserve{% endblock %}
+{% block breadcrumb %}Room Availability{% endblock %}
+{% block page_heading %}Room Availability{% endblock %}
+
+{% block content %}
+
+<style>
+    .calendar-day {
+        min-height: 38px;
+        transition: all 0.2s ease;
+    }
+
+    .calendar-day:hover:not(:disabled) {
+        background-color: #F1F1F1;
+    }
+
+    .calendar-day.selected {
+        background-color: #681C2B;
+        color: white;
+    }
+
+    .calendar-day:disabled {
+        color: #D1D5DB;
+        cursor: not-allowed;
+    }
+
+    .room-card {
+        transition: all 0.25s ease;
+    }
+
+    .room-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(74, 16, 27, 0.10);
+    }
+
+    .room-image {
+        height: 180px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+</style>
+
+<div class="p-5 md:p-8">
+
+    <!-- PAGE INTRO -->
+    <div class="text-center mb-7">
+        <h2 class="text-2xl font-bold text-gray-800">
+            Find Room Availability
+        </h2>
+        <p class="text-sm text-gray-500 mt-2">
+            Select a date to view the reservation schedules of each facility.
+        </p>
+    </div>
+
+    <!-- CENTERED CALENDAR -->
+    <div class="max-w-md mx-auto bg-white rounded-2xl border border-gray-200 shadow-sm p-5 md:p-6 mb-9">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <button type="button" id="prevMonth"
+                    class="w-9 h-9 rounded-lg border border-gray-200 text-[#681C2B] hover:bg-gray-100 font-bold">
+                ‹
+            </button>
+
+            <h3 id="monthYear" class="font-bold text-gray-800 text-lg"></h3>
+
+            <button type="button" id="nextMonth"
+                    class="w-9 h-9 rounded-lg border border-gray-200 text-[#681C2B] hover:bg-gray-100 font-bold">
+                ›
+            </button>
+
+        </div>
+
+        <div class="flex justify-end mb-4">
+            <button type="button" id="todayBtn"
+                    class="text-sm font-semibold text-[#681C2B] hover:text-[#4A101B]">
+                Today
+            </button>
+        </div>
+
+        <!-- WEEKDAYS -->
+        <div class="grid grid-cols-7 text-center text-xs font-semibold text-gray-500 mb-2">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+
+        <!-- CALENDAR DAYS -->
+        <div id="calendarDays" class="grid grid-cols-7 gap-1 text-center"></div>
+
+        <!-- SELECTED DATE FORM -->
+        <form method="GET" action="{{ url_for('customer.availability') }}" class="mt-6">
+
+            <input type="hidden" name="date" id="selectedDate"
+                   value="{{ selected_date.isoformat() if selected_date else '' }}">
+
+            <p class="text-sm text-gray-600 text-center mb-3">
+                Selected Date:
+                <span id="selectedDateText" class="font-bold text-[#681C2B]"></span>
+            </p>
+
+            <button type="submit"
+                    class="w-full bg-[#681C2B] hover:bg-[#4A101B] text-white font-semibold py-3 rounded-lg transition">
+                Check Availability
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- SELECTED DATE HEADING -->
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-800">
+            Facility Schedules
+        </h2>
+
+        <p class="text-sm text-gray-500 mt-1">
+            Approved reservations for the selected date.
+        </p>
+    </div>
+
+
+    <!-- ROOM AVAILABILITY CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+        {% for room in rooms %}
+
+        {% set room_name = room.room_name|lower|trim %}
+
+        <div class="room-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+            <!-- ROOM IMAGE -->
+            {% if room_name == 'pavillion' or room_name == 'pavilion' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/a70d8afc0840f50961a1c0f3-pva.avif');">
+                </div>
+
+            {% elif room_name == 'demo room' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/7ffb3ece5c7fb1e56edbb65b-demoo.avif');">
+                </div>
+
+            {% elif room_name == 'trillanes' or room_name == 'trillianes' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/9333a6f14a98798464e12f91-empty-red-frame-pavilion-stage.avif');">
+                </div>
+
+            {% elif room_name == 'mini theater' or room_name == 'mini theatre' %}
+
+                <div class="room-image"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/2c26c22811223eb35de4d426-biscast-event-hall-stage-setup.avif');">
+                </div>
+
+            {% else %}
+
+                <div class="room-image bg-gradient-to-r from-[#4A101B] to-[#781F32] flex items-center justify-center">
+                    <div class="text-center text-white">
+                        <div class="text-5xl mb-2">🏢</div>
+                        <p class="text-sm font-semibold">Campus Facility</p>
+                    </div>
+                </div>
+
+            {% endif %}
+
+
+            <!-- ROOM DETAILS -->
+            <div class="p-5">
+
+                <h3 class="text-lg font-bold text-gray-800 mb-4">
+                    {{ room.room_name }}
+                </h3>
+
+                <div class="border-t border-gray-100 pt-4">
+
+                    <h4 class="text-sm font-bold text-gray-700 mb-3">
+                        Reservation Schedule
+                    </h4>
+
+                    {% set room_bookings = bookings | selectattr('room_id', 'equalto', room.id) | list %}
+
+                    {% if room_bookings %}
+
+                        <div class="space-y-3">
+
+                            {% for booking in room_bookings %}
+
+                            <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
+
+                                <div class="flex justify-between items-center gap-2 mb-1">
+                                    <span class="text-xs font-semibold text-[#681C2B]">
+                                        Reserved
+                                    </span>
+
+                                    <span class="text-xs text-gray-500">
+                                        Approved
+                                    </span>
+                                </div>
+
+                                <p class="text-sm font-semibold text-gray-800">
+                                    {{ booking.start_time_display or booking.start_time }}
+                                    -
+                                    {{ booking.end_time_display or booking.end_time }}
+                                </p>
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                            <p class="text-sm font-semibold text-green-700">
+                                No approved reservations
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                This room has no approved bookings for this date.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <a href="{{ url_for('customer.reservation') }}"
+                   class="block text-center mt-5 bg-[#681C2B] hover:bg-[#4A101B] text-white font-semibold text-sm py-3 rounded-lg transition">
+                    Make Reservation →
+                </a>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="col-span-full bg-white rounded-xl border border-gray-200 p-10 text-center">
+            <div class="text-5xl mb-3">🏢</div>
+            <h3 class="text-lg font-bold text-gray-800">
+                No Facilities Found
+            </h3>
+            <p class="text-sm text-gray-500 mt-2">
+                There are currently no facilities registered.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- CALENDAR JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const calendarDays = document.getElementById("calendarDays");
+    const monthYear = document.getElementById("monthYear");
+    const selectedDateInput = document.getElementById("selectedDate");
+    const selectedDateText = document.getElementById("selectedDateText");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let selectedDate;
+
+    if (selectedDateInput.value) {
+        const parts = selectedDateInput.value.split("-").map(Number);
+        selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    } else {
+        selectedDate = new Date(today);
+        selectedDateInput.value = formatDate(selectedDate);
+    }
+
+    if (selectedDate < today) {
+        selectedDate = new Date(today);
+        selectedDateInput.value = formatDate(selectedDate);
+    }
+
+    let currentMonth = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        1
+    );
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function updateSelectedDateText() {
+        selectedDateText.textContent = selectedDate.toLocaleDateString(
+            "en-US",
+            {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+    }
+
+    function renderCalendar() {
+
+        calendarDays.innerHTML = "";
+
+        monthYear.textContent = currentMonth.toLocaleDateString(
+            "en-US",
+            {
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+        const year = currentMonth.getFullYear();
+        const month = currentMonth.getMonth();
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const currentMonthStart = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+        document.getElementById("prevMonth").disabled =
+            currentMonth <= currentMonthStart;
+
+        document.getElementById("prevMonth").classList.toggle(
+            "opacity-30",
+            currentMonth <= currentMonthStart
+        );
+
+        for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement("div");
+            calendarDays.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+
+            const date = new Date(year, month, day);
+            const dateString = formatDate(date);
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = day;
+            button.className = "calendar-day rounded-lg text-sm font-medium";
+
+            if (date < today) {
+                button.disabled = true;
+            }
+
+            if (dateString === formatDate(selectedDate)) {
+                button.classList.add("selected");
+            }
+
+            button.addEventListener("click", function () {
+
+                selectedDate = new Date(year, month, day);
+                selectedDateInput.value = formatDate(selectedDate);
+
+                updateSelectedDateText();
+                renderCalendar();
+
+            });
+
+            calendarDays.appendChild(button);
+        }
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", function () {
+
+        const previousMonth = new Date(
+            currentMonth.getFullYear(),
+            currentMonth.getMonth() - 1,
+            1
+        );
+
+        const currentMonthStart = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+        if (previousMonth >= currentMonthStart) {
+            currentMonth = previousMonth;
+            renderCalendar();
+        }
+
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", function () {
+
+        currentMonth = new Date(
+            currentMonth.getFullYear(),
+            currentMonth.getMonth() + 1,
+            1
+        );
+
+        renderCalendar();
+
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", function () {
+
+        selectedDate = new Date(today);
+        currentMonth = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+        selectedDateInput.value = formatDate(selectedDate);
+
+        updateSelectedDateText();
+        renderCalendar();
+
+    });
+
+    updateSelectedDateText();
+    renderCalendar();
+
+});
+</script>
+
+{% endblock %}

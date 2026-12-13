@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}Make Reservation | CampusReserve{% endblock %}
+{% block breadcrumb %}Make Reservation{% endblock %}
+{% block page_heading %}Make Reservation{% endblock %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto px-6 py-10">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-[#4A101B] mb-2">
+            Make a Reservation
+        </h1>
+
+        <p class="text-gray-500">
+            Complete the form below to request a reservation for a campus facility.
+        </p>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+
+            <div class="mb-4 p-4 rounded-lg
+                {% if category == 'success' %}
+                    bg-green-100 text-green-700
+                {% else %}
+                    bg-red-100 text-red-700
+                {% endif %}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+    {% endwith %}
+
+    <!-- RESERVATION FORM CARD -->
+    <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+
+        <!-- CARD HEADER -->
+        <div class="bg-[#4A101B] text-white px-8 py-6">
+            <h2 class="text-xl font-bold">
+                Reservation Details
+            </h2>
+
+            <p class="text-sm text-gray-200 mt-1">
+                Enter the required information below.
+            </p>
+        </div>
+
+        <!-- FORM -->
+        <div class="p-8">
+
+            <form method="POST"
+                  action="{{ url_for('customer.reservation') }}"
+                  class="space-y-6">
+
+                <!-- SELECT ROOM -->
+                <div>
+                    <label for="room_id"
+                           class="block text-sm font-semibold text-gray-700 mb-2">
+                        Select Facility / Room
+                    </label>
+
+                    <select
+                        id="room_id"
+                        name="room_id"
+                        required
+                        {% if not rooms %}disabled{% endif %}
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#681C2B]">
+
+                        <option value="">Choose a facility</option>
+
+                        {% for room in rooms %}
+                            <option value="{{ room.id }}">
+                                {{ room.room_name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% if not rooms %}
+                        <p class="text-sm text-red-600 mt-2">
+                            No available facilities at the moment.
+                        </p>
+                    {% else %}
+                        <p class="text-xs text-gray-500 mt-2">
+                            Select the facility you want to reserve.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <!-- RESERVATION DATE -->
+                <div>
+                    <label for="reservation_date"
+                           class="block text-sm font-semibold text-gray-700 mb-2">
+                        Reservation Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="reservation_date"
+                        name="reservation_date"
+                        min="{{ today }}"
+                        required
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#681C2B]">
+
+                    <p class="text-xs text-gray-500 mt-2">
+                        You can select today or a future date.
+                    </p>
+                </div>
+
+                <!-- TIME SELECTION -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- START TIME -->
+                    <div>
+                        <label for="start_time"
+                               class="block text-sm font-semibold text-gray-700 mb-2">
+                            Start Time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="start_time"
+                            name="start_time"
+                            required
+                            class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#681C2B]">
+                    </div>
+
+                    <!-- END TIME -->
+                    <div>
+                        <label for="end_time"
+                               class="block text-sm font-semibold text-gray-700 mb-2">
+                            End Time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="end_time"
+                            name="end_time"
+                            required
+                            class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#681C2B]">
+                    </div>
+
+                </div>
+
+                <!-- PURPOSE -->
+                <div>
+                    <label for="purpose"
+                           class="block text-sm font-semibold text-gray-700 mb-2">
+                        Purpose of Reservation
+                    </label>
+
+                    <textarea
+                        id="purpose"
+                        name="purpose"
+                        rows="4"
+                        required
+                        placeholder="Enter the purpose of your reservation..."
+                        class="w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#681C2B] resize-y"></textarea>
+                </div>
+
+                <!-- INFORMATION -->
+                <div class="bg-gray-100 border border-gray-200 rounded-lg p-4">
+                    <p class="text-sm text-gray-700">
+                        <strong>Note:</strong>
+                        Your reservation will be submitted as a pending request.
+                        The administrator must approve it before your reservation is confirmed.
+                    </p>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+
+                    <button
+                        type="submit"
+                        {% if not rooms %}disabled{% endif %}
+                        class="bg-[#681C2B] hover:bg-[#4A101B] disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-7 py-3 rounded-lg font-semibold transition">
+
+                        Submit Reservation
+                    </button>
+
+                    <a
+                        href="{{ url_for('customer.dashboard') }}"
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-center px-7 py-3 rounded-lg font-semibold transition">
+
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

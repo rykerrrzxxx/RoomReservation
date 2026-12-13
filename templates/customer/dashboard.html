@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | CampusReserve{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block page_heading %}Customer Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    .facility-card {
+        transition: all 0.25s ease;
+    }
+
+    .facility-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(74, 16, 27, 0.10);
+    }
+
+    .maroon-gradient {
+        background: linear-gradient(135deg, #4A101B, #781F32);
+    }
+</style>
+
+<div class="p-5 md:p-8">
+
+    <!-- WELCOME BANNER -->
+    <section class="maroon-gradient rounded-2xl p-7 md:p-9 text-white shadow-md mb-8">
+        <p class="text-sm text-red-100 mb-2">Welcome to CampusReserve</p>
+
+        <h1 class="text-2xl md:text-3xl font-bold mb-3">
+            Welcome back, {{ session.get('fullname', 'Customer') }}!
+        </h1>
+
+        <p class="text-sm md:text-base text-red-100 max-w-2xl leading-relaxed">
+            Manage your facility reservations and explore the available campus facilities.
+            You can check room availability and monitor your reservation requests here.
+        </p>
+    </section>
+
+    <!-- CAMPUS FACILITIES -->
+    <section class="mb-8">
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800">Campus Facilities</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Explore the facilities available for reservation.
+                </p>
+            </div>
+
+            <a href="{{ url_for('customer.rooms') }}"
+               class="text-sm font-semibold text-[#681C2B] hover:text-[#4A101B]">
+                View All Facilities →
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+
+            <!-- PAVILLION -->
+            <a href="{{ url_for('customer.rooms') }}"
+               class="facility-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+                <div class="h-40 bg-cover bg-center"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/a70d8afc0840f50961a1c0f3-pva.avif');">
+                </div>
+
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800">Pavillion</h3>
+                    <p class="text-sm text-gray-500 mt-2">
+                        View facility details and reservation availability.
+                    </p>
+                    <p class="text-sm font-semibold text-[#681C2B] mt-4">
+                        Explore Facility →
+                    </p>
+                </div>
+            </a>
+
+            <!-- DEMO ROOM -->
+            <a href="{{ url_for('customer.rooms') }}"
+               class="facility-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+                <div class="h-40 bg-cover bg-center"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261211/7ffb3ece5c7fb1e56edbb65b-demoo.avif');">
+                </div>
+
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800">Demo Room</h3>
+                    <p class="text-sm text-gray-500 mt-2">
+                        View facility details and reservation availability.
+                    </p>
+                    <p class="text-sm font-semibold text-[#681C2B] mt-4">
+                        Explore Facility →
+                    </p>
+                </div>
+            </a>
+
+            <!-- TRILLANES -->
+            <a href="{{ url_for('customer.rooms') }}"
+               class="facility-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+                <div class="h-40 bg-cover bg-center"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/9333a6f14a98798464e12f91-empty-red-frame-pavilion-stage.avif');">
+                </div>
+
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800">Trillanes</h3>
+                    <p class="text-sm text-gray-500 mt-2">
+                        View facility details and reservation availability.
+                    </p>
+                    <p class="text-sm font-semibold text-[#681C2B] mt-4">
+                        Explore Facility →
+                    </p>
+                </div>
+            </a>
+
+            <!-- MINI THEATER -->
+            <a href="{{ url_for('customer.rooms') }}"
+               class="facility-card bg-white rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+
+                <div class="h-40 bg-cover bg-center"
+                     style="background-image: url('https://user72810.na.imgto.link/public/20261212/2c26c22811223eb35de4d426-biscast-event-hall-stage-setup.avif');">
+                </div>
+
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800">Mini Theater</h3>
+                    <p class="text-sm text-gray-500 mt-2">
+                        View facility details and reservation availability.
+                    </p>
+                    <p class="text-sm font-semibold text-[#681C2B] mt-4">
+                        Explore Facility →
+                    </p>
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- INFORMATION CARDS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+
+        <!-- RESERVATION TRACKING -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-lg bg-gray-100 text-[#681C2B] flex items-center justify-center text-xl">
+                    ▤
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-gray-800">Reservation Tracking</h3>
+                    <p class="text-xs text-gray-500">
+                        Monitor your reservation requests.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-sm text-gray-600 leading-relaxed mb-5">
+                Keep track of your submitted reservations and check their current status,
+                whether pending, approved, or rejected.
+            </p>
+
+            <a href="{{ url_for('customer.my_reservations') }}"
+               class="inline-block bg-[#681C2B] hover:bg-[#4A101B] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+                View My Reservations
+            </a>
+        </div>
+
+        <!-- HOW TO RESERVE -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-lg bg-gray-100 text-[#681C2B] flex items-center justify-center text-xl">
+                    ☑
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-gray-800">
+                        How to Reserve a Facility
+                    </h3>
+                    <p class="text-xs text-gray-500">
+                        Simple steps for making a reservation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-gray-600">
+
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-gray-100 text-[#681C2B] flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                    <p>Browse the available campus facilities.</p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-gray-100 text-[#681C2B] flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                    <p>Submit your reservation request.</p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-gray-100 text-[#681C2B] flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                    <p>Wait for the administrator to review your request.</p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-gray-100 text-[#681C2B] flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                    <p>Check your reservation status in My Reservations.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
